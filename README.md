@@ -21,6 +21,8 @@ RegressionAndOtherStoriesTuringPlutoSupport.jl, the template of this package, wh
 [StatisticalRethinkingTuringPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl).
 Collecting only what the notebooks use in one package keeps their dependency tree small.
 
+The overview of all Bayesian Workflow projects is in [BayesianWorkflow.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl).
+
 ## Installation
 
 The package is not registered yet. The BayesianWorkflowTuringPluto notebooks use a
