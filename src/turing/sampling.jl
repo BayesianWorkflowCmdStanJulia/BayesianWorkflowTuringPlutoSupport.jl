@@ -156,7 +156,7 @@ One column per `~` statement on data: write the likelihood as a loop,
 `for i in eachindex(y); y[i] ~ Normal(mu[i], sigma); end`, so that every
 observation gets its own column. A single `y ~ MvNormal(...)` gives one column.
 
-The result can be passed to `compare_models`, `psisloo` and `waic`.
+The result can be passed to `psisloo` and `waic`.
 """
 function pointwise_loglik(model::DynamicPPL.Model, chn::Chains)
     ll = pointwise_loglikelihoods(model, chn[names(chn, :parameters)])

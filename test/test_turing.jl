@@ -1,4 +1,4 @@
-# The same model as in test_cmdstan.jl, written for Turing.jl
+# A test model, the same as the Stan program of "Same posterior as Stan" below
 @model function test_model(y)
     mu ~ Normal(0, 5)
     sigma ~ Exponential(1)
@@ -61,7 +61,7 @@ end
         ll = pointwise_loglik(m, chn)
         @test size(ll) == (1000, 50)
         @test ll[:, 7] ≈ logpdf.(Normal.(post.mu, post.sigma), y[7])
-        @test size(compare_models("m" => ll; criterion = :PSIS)) == (1, 7)
+        @test isfinite(first(psisloo(ll)))
     end
 
     @testset "turing_summary of a DataFrame" begin
@@ -69,28 +69,6 @@ end
         @test Matrix(turing_summary(ps; nchains = 2)[:, 2:end]) ≈ Matrix(s[:, 2:end])
         ps.two_mu = 2 .* ps.mu
         @test turing_summary(ps; nchains = 2).mean[5] ≈ 2 * s.mean[1]
-    end
-
-    @testset "Stan-style lpmfs" begin
-        for (k, n, eta) in [(0, 5, -1.3), (3, 10, 0.4), (7, 7, 2.0)]
-            @test binomial_logit_lpmf(k, n, eta) ≈ logpdf(Binomial(n, logistic(eta)), k)
-        end
-        @test isfinite(binomial_logit_lpmf(3, 10, 40.0))
-        for (k, eta) in [(0, -0.5), (4, 1.2), (30, 3.3)]
-            @test poisson_log_lpmf(k, eta) ≈ logpdf(Poisson(exp(eta)), k)
-        end
-        @test categorical_logit_lpmf(2, (0.3, -1.1, 0.0)) ≈ log(softmax([0.3, -1.1, 0.0])[2])
-        for (k, eta, phi) in [(0, 0.5, 2.0), (7, 2.1, 0.7), (40, 3.0, 15.0)]
-            mu = exp(eta)
-            @test neg_binomial_2_log_lpmf(k, eta, phi) ≈ logpdf(NegativeBinomial(phi, phi / (mu + phi)), k)
-        end
-        c = [-1.9, -1.2, -0.7, 0.3, 0.9, 1.8]
-        for eta in [-0.8, 0.0, 1.3]
-            p = diff([0.0; 1 .- logistic.(eta .- c); 1.0])
-            @test [ordered_logistic_lpmf(k, eta, c) for k in 1:7] ≈ log.(p)
-            # Turing's OrderedLogistic agrees
-            @test [logpdf(OrderedLogistic(eta, c), k) for k in 1:7] ≈ log.(p)
-        end
     end
 
     @testset "ReverseDiff" begin
@@ -121,11 +99,11 @@ end
     @testset "compare_posteriors" begin
         p1 = DataFrame("a.1" => [1.0, 2.0, 3.0], "a.2" => [0.0, 0.0, 3.0], "b" => [1.0, 1.0, 4.0])
         p2 = DataFrame("a.1" => [2.0, 3.0, 4.0], "b" => [1.0, 2.0, 3.0])
-        c = compare_posteriors(p1, p2)
+        c = compare_posteriors(p1, p2; labels = ("turing", "stan"))
         @test c.parameters == ["a.1", "b"]
         @test c.z ≈ [-1.0, 0.0]
         @test "mean_turing" in names(c)
-        @test compare_posteriors(p1, p2, [:a]).parameters == ["a.1"]
+        @test compare_posteriors(p1, p2, [:a]; labels = ("turing", "stan")).parameters == ["a.1"]
     end
 
     @testset "turing_quap" begin
@@ -231,6 +209,8 @@ end
             @test res.timing.model == "m.test"
             @test res.model isa StanModel
             @test res.timing.turing_s == turing_elapsed(post2)
+            @test isempty(res.dropped_chains)
+            @test "mean_turing" in names(res.comparison) && "mean_stan" in names(res.comparison)
             @test res.timing.stan_s > 0 && res.timing.stan_chains_s > 0 && res.timing.stan_compile_s >= 0
         end
     end

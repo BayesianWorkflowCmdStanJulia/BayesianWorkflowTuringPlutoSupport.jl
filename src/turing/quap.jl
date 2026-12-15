@@ -130,7 +130,7 @@ end
 
 The pointwise log likelihood, draws × observations, for `draws` draws from the
 quadratic approximation `q` (as `posterior_df(q; draws, rng)`), as rethinking's
-`WAIC` and `PSIS` of a `quap` fit. The result can be passed to `compare_models`,
+`WAIC` and `PSIS` of a `quap` fit. The result can be passed to
 `psisloo` and `waic`.
 """
 function pointwise_loglik(model::DynamicPPL.Model, q::TuringQuap; draws::Integer = 4000,
