@@ -1,6 +1,7 @@
 # BayesianWorkflowTuringPlutoSupport.jl
 
 [![CI](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPlutoSupport.jl/actions/workflows/CI.yml)
+[![Coverage](https://codecov.io/gh/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPlutoSupport.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPlutoSupport.jl)
 
 > **Status:** not yet registered. The BayesianWorkflowTuringPluto notebooks that will use it are still being written; so far there is one, `00-Getting started`. Since v0.2.0 it builds on BayesianWorkflow.jl.
 
