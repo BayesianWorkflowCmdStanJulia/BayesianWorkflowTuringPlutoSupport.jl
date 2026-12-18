@@ -1,0 +1,9 @@
+[deps]
+BayesianWorkflowTuringPlutoSupport = "482d6ace-dab7-4630-a2be-7757f917fbce"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[sources]
+BayesianWorkflowTuringPlutoSupport = {path = ".."}
+
+[compat]
+Documenter = "1"
