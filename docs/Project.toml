@@ -1,9 +1,12 @@
 [deps]
 BayesianWorkflowTuringPlutoSupport = "482d6ace-dab7-4630-a2be-7757f917fbce"
+CmdStan = "593b3428-ca2f-500c-ae53-031589ec8ddd"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 
 [sources]
 BayesianWorkflowTuringPlutoSupport = {path = ".."}
 
 [compat]
+BayesianWorkflowTuringPlutoSupport = "0.2"
+CmdStan = "7"
 Documenter = "1"
