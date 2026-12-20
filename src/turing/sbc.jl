@@ -36,12 +36,14 @@ function turing_sbc_run(model, generate, S::Integer; vars, M::Integer = 100,
         truth, data = sims[s]
         m = model(data)
         frng = Xoshiro(seed + s)
-        res = try
+        # without the log messages of every fit: the divergences are in the table
+        res = try Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
             if isnothing(fit)
                 chn = turing_sample(m; ndraws, nchains, rng = frng, kwargs...)
                 (post = derived(posterior_df(chn)), div = divergences(chn), nch = nchains)
             else
                 (post = derived(fit(m, frng)), div = 0, nch = 0)
+            end
             end
         catch err
             err isa InterruptException && rethrow()
