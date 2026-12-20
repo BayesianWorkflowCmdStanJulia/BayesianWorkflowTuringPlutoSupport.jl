@@ -32,7 +32,7 @@ using Bijectors: ordered
 
 # The generic functions of BayesianWorkflow.jl this package adds methods to
 import BayesianWorkflow: posterior_df, distr, pointwise_loglik, draws_matrix,
-    compare_with_stan
+    compare_with_stan, divergences, divergent_draws, diagnostics
 
 using MCMCDiagnosticTools: ess_rhat
 import ForwardDiff
@@ -42,12 +42,17 @@ import ReverseDiff
 include("turing/sampling.jl")
 include("turing/quap.jl")
 include("turing/regression.jl")
+include("turing/diagnostics.jl")
+include("turing/sbc.jl")
 
 export
     turing_sample,
     turing_summary,
     sampler_summary,
     turing_elapsed,
+    treedepth_hits,
+    turing_sbc_run,
+    InitFromUniform,
     draws_array,
     TuringQuap,
     turing_quap,

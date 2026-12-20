@@ -29,6 +29,16 @@ draws_array
 pointwise_loglik
 turing_summary
 sampler_summary
+diagnostics
+divergences
+divergent_draws
+treedepth_hits
+```
+
+## Simulation-based calibration checking
+
+```@docs
+turing_sbc_run
 ```
 
 ## Quadratic approximation

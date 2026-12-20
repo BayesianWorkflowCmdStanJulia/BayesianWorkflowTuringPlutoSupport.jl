@@ -16,7 +16,10 @@ to run them on threads. The first run of a model includes Julia's compilation
 of its code.
 
 `init` is a NamedTuple of starting values, as Stan's `init`: every chain starts
-there. By default Turing draws a starting point from the prior.
+there. A vector of NamedTuples gives every chain its own starting values. Stan's
+default, a uniform draw from (-2, 2) on the unconstrained scale, is
+`init = InitFromUniform()`, and Stan's `init = 0.1` is `init = InitFromUniform(-0.1, 0.1)`.
+By default Turing draws a starting point from the prior.
 
 Other keywords go to Turing's `sample`. Stan's `Sample(delta = 0.99)` is
 `sampler = NUTS(1000, 0.99)`; for models with hundreds of parameters use
@@ -37,9 +40,12 @@ function turing_sample(model::DynamicPPL.Model; sampler = NUTS(1000, 0.8), ndraw
         nchains::Integer = 4, rng::AbstractRNG = Random.default_rng(), ensemble = MCMCSerial(),
         init = nothing, progress::Bool = false, kwargs...)
     kw = isnothing(init) ? (; kwargs...) :
-        (; initial_params = fill(InitFromParams(init), nchains), kwargs...)
+        (; initial_params = init isa AbstractVector ? init_strategy.(init) : fill(init_strategy(init), nchains), kwargs...)
     sample(rng, model, sampler, ensemble, ndraws, nchains; chain_type = Chains, progress, kw...)
 end
+
+init_strategy(init::NamedTuple) = InitFromParams(init)
+init_strategy(init) = init      # e.g. InitFromUniform(-2, 2)
 
 # Stan-style column names: "b[1]" -> "b.1", "S[1, 2]" -> "S.1.2"; the factor
 # of a Cholesky parameter (LKJCholesky), "L.L[2, 1]", -> "L.2.1".

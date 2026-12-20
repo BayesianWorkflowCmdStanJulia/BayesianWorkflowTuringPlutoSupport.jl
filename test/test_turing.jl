@@ -35,6 +35,33 @@ end
     @test nrow(ss) == 2 && all(0 .< ss.acceptance_rate .<= 1)
     @test size(draws_array(chn)) == (500, 2, 4)
 
+    # divergences, and the convergence summary of the CmdStan notebooks
+    @test divergences(chn) == count(divergent_draws(chn)) == sum(ss.divergences)
+    @test length(divergent_draws(chn)) == 1000
+    @test treedepth_hits(chn) == 0 && treedepth_hits(chn; max_depth = 1) == 1000
+    d = diagnostics(chn, ["mu", "b.2"])
+    @test d.mean == [mean(post.mu), mean(post[!, "b.2"])] && all(d.rhat .< 1.05)
+    @test d.divergent[1] == divergences(chn)
+    @test diagnostics(post, [:mu]; nchains = 2).ess_bulk == d.ess_bulk[1:1]
+
+    # starting values: one for all chains, one per chain, Stan's uniform ones
+    θ0 = (mu = 3.0, sigma = 1.0, b = [0.0, 0.0])
+    for init in (θ0, [θ0, merge(θ0, (mu = 2.0,))], InitFromUniform(-0.1, 0.1))
+        c = turing_sample(m; ndraws = 100, nchains = 2, rng = Xoshiro(2), init)
+        @test mean(posterior_df(c).mu) ≈ 3 atol = 0.5
+    end
+
+    # simulation-based calibration checking
+    gen(rng) = (mu = 5randn(rng); (truth = (; mu), data = mu .+ randn(rng, 10)))
+    @model function sbc_model(y)
+        mu ~ Normal(0, 5)
+        for i in eachindex(y)
+            y[i] ~ Normal(mu, 1)
+        end
+    end
+    sbc = turing_sbc_run(sbc_model, gen, 5; vars = [:mu], ndraws = 200, nchains = 2)
+    @test nrow(sbc) == 5 && all(0 .<= sbc.rank .<= 100) && cor(sbc.truth, sbc.mean) > 0.9
+
     # draws of one parameter element, iterations × chains, for the diagnostics
     dm = draws_matrix(chn, "b.2")
     @test size(dm) == (500, 2) && dm[:, 1] == post[1:500, "b.2"]
