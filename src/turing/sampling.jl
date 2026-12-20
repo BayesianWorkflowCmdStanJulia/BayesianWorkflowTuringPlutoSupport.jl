@@ -21,6 +21,11 @@ default, a uniform draw from (-2, 2) on the unconstrained scale, is
 `init = InitFromUniform()`, and Stan's `init = 0.1` is `init = InitFromUniform(-0.1, 0.1)`.
 By default Turing draws a starting point from the prior.
 
+Turing keeps the last warmup transition as the first draw of a chain. That
+transition still has the step size of the adaptation and now and then diverges, so
+`turing_sample` discards it too, as Stan does: the draws start with the first
+transition after the warmup. (Not when `discard_adapt` or `discard_initial` is given.)
+
 Other keywords go to Turing's `sample`. Stan's `Sample(delta = 0.99)` is
 `sampler = NUTS(1000, 0.99)`; for models with hundreds of parameters use
 `sampler = NUTS(1000, 0.8; adtype = AutoReverseDiff(; compile = true))`.
@@ -41,6 +46,10 @@ function turing_sample(model::DynamicPPL.Model; sampler = NUTS(1000, 0.8), ndraw
         init = nothing, progress::Bool = false, kwargs...)
     kw = isnothing(init) ? (; kwargs...) :
         (; initial_params = init isa AbstractVector ? init_strategy.(init) : fill(init_strategy(init), nchains), kwargs...)
+    # The first draw Turing keeps is the last warmup transition: discard one more.
+    if sampler isa Union{NUTS,HMCDA} && sampler.n_adapts > 0 && !haskey(kw, :discard_adapt) && !haskey(kw, :discard_initial)
+        kw = (; kw..., discard_initial = sampler.n_adapts + 1)
+    end
     sample(rng, model, sampler, ensemble, ndraws, nchains; chain_type = Chains, progress, kw...)
 end
 

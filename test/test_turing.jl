@@ -90,6 +90,12 @@ end
         @test size(ci, 3) == 2
     end
 
+    @testset "the last warmup transition is not kept" begin
+        run(; kw...) = posterior_df(turing_sample(m; nchains = 1, rng = Xoshiro(4), sampler = NUTS(100, 0.8), kw...))
+        @test run(ndraws = 50).mu == run(ndraws = 51, discard_initial = 100).mu[2:51]
+        @test run(ndraws = 150, discard_adapt = false).mu[102:150] == run(ndraws = 50).mu[1:49]
+    end
+
     @testset "pointwise_loglik" begin
         ll = pointwise_loglik(m, chn)
         @test size(ll) == (1000, 50)
