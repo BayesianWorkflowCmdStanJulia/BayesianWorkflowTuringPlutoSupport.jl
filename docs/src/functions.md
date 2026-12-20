@@ -30,6 +30,7 @@ pointwise_loglik
 turing_summary
 sampler_summary
 diagnostics
+draws_nt
 divergences
 divergent_draws
 treedepth_hits

@@ -44,6 +44,12 @@ end
     @test d.divergent[1] == divergences(chn)
     @test diagnostics(post, [:mu]; nchains = 2).ess_bulk == d.ess_bulk[1:1]
 
+    # the draws as NamedTuples, with vectors and matrices for the elements
+    θs = draws_nt(chn)
+    @test length(θs) == 1000 && θs[7] == (mu = post.mu[7], sigma = post.sigma[7], b = [post[7, "b.1"], post[7, "b.2"]])
+    L2 = draws_nt(DataFrame("L.1.1" => [1.0, 1.0], "L.2.1" => [0.3, 0.4], "L.2.2" => [0.9, 0.8]))
+    @test L2[2].L == [1.0 0.0; 0.4 0.8]
+
     # starting values: one for all chains, one per chain, Stan's uniform ones
     θ0 = (mu = 3.0, sigma = 1.0, b = [0.0, 0.0])
     for init in (θ0, [θ0, merge(θ0, (mu = 2.0,))], InitFromUniform(-0.1, 0.1))

@@ -50,6 +50,7 @@ export
     turing_summary,
     sampler_summary,
     turing_elapsed,
+    draws_nt,
     treedepth_hits,
     turing_sbc_run,
     InitFromUniform,
