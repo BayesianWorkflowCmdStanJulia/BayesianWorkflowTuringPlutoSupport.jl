@@ -1,16 +1,16 @@
 # BayesianWorkflowTuringPlutoSupport.jl
 
-The support package of the [BayesianWorkflowTuringPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPluto.jl) notebooks, which work through *Bayesian Workflow* (Gelman, Vehtari, McElreath et al.) with [Turing.jl](https://github.com/TuringLang/Turing.jl) and [Pluto](https://plutojl.org). It re-exports [BayesianWorkflow.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl), the shared base of the three notebook projects (the datasets, via `bw_datadir`, summaries, convergence diagnostics, PSIS-LOO, simulation-based calibration and the plots), and adds only the Turing.jl code. The models are translations of the Stan models in [BayesianWorkflowCmdStanPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowCmdStanPluto.jl); the notebook project is in progress, with one notebook so far.
+The support package of the [BayesianWorkflowTuringPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPluto.jl) notebooks, which work through *Bayesian Workflow* (Gelman, Vehtari, McElreath et al.) with [Turing.jl](https://github.com/TuringLang/Turing.jl) and [Pluto](https://plutojl.org). It re-exports [BayesianWorkflow.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl), the shared base of the three notebook projects (the datasets, via `bw_datadir`, summaries, convergence diagnostics, PSIS-LOO, simulation-based calibration and the plots), and adds only the Turing.jl code. The models are translations of the Stan models in [BayesianWorkflowCmdStanPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowCmdStanPluto.jl); the notebooks cover all 31 chapters.
 
 ## Usage
 
-To work through the book, use the [BayesianWorkflowTuringPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPluto.jl) notebooks: their project depends on this package, and each notebook loads it with one `using` line. Until the support packages are registered, the project expects this package in a folder next to its own; [Running the notebooks](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/#Running-the-notebooks) shows the steps.
+To work through the book, use the [BayesianWorkflowTuringPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowTuringPluto.jl) notebooks: their project depends on this package, and each notebook loads it with one `using` line. [Running the notebooks](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/#Running-the-notebooks) shows the steps.
 
 The [BayesianWorkflow.jl documentation](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/) describes the three notebook projects and how the packages fit together.
 
 ## Installation (for updates or maintenance)
 
-The package is not registered yet, so clone it:
+The package is registered in Julia's General registry, so `Pkg.add("BayesianWorkflowTuringPlutoSupport")` installs it. To change the package itself, clone it:
 
 ```
 $ cd ~/.julia/dev
