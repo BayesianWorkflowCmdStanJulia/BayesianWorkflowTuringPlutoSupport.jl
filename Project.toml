@@ -1,6 +1,6 @@
 name = "BayesianWorkflowTuringPlutoSupport"
 uuid = "482d6ace-dab7-4630-a2be-7757f917fbce"
-version = "0.2.0"
+version = "0.2.1"
 authors = ["Rob J Goedman <goedman@icloud.com>"]
 
 [deps]
